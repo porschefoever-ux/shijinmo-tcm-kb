@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B4332" />
+  <title>施今墨臨床經驗互動知識庫｜對藥・方劑・專病・醫案速查</title>
+  <link rel="stylesheet" href="./styles.css?v=2" />
+</head>
+<body>
+  <!-- Sticky Clinical Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0" title="回到首頁">
+        <div class="brand-seal" aria-hidden="true">施</div>
+        <div class="brand-text">
+          <h1>施今墨臨床經驗知識庫</h1>
+          <p class="brand-sub">對藥・古方今用・專病論治・醫案雙向速查</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnCompareOpen" title="相似方案比較">
+          <span class="btn-ico">⚖️</span>
+          <span class="btn-label">比較</span>
+          <span class="badge-pill" id="compareCount">0</span>
+        </button>
+        <button class="icon-btn" id="btnFavOpen" title="我的收藏">
+          <span class="btn-ico">★</span>
+          <span class="btn-label">收藏</span>
+          <span class="badge-pill" id="favCount">0</span>
+        </button>
+        <button class="icon-btn" id="btnHistoryOpen" title="最近查詢">
+          <span class="btn-ico">🕒</span>
+          <span class="btn-label">紀錄</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Prominent Clinical Search Bar -->
+    <div class="search-dock">
+      <div class="search-box-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <div class="search-chips-input" id="searchChipArea">
+          <div id="activeQueryChips" class="active-chips"></div>
+          <input
+            type="search"
+            id="globalSearch"
+            placeholder="輸入症狀、疾病、方名、藥名（多症狀請按空白或 Enter，支援俗稱與簡繁體，如：失眠 心悸、血糖高、黃芪）"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <button id="btnAddChip" class="search-chip-add" title="將目前輸入加入多症狀組合條件">+ 組合</button>
+        <button id="btnClearSearch" class="search-clear hidden" title="清除搜尋">✕</button>
+      </div>
+      <div class="search-hints" id="quickChips">
+        <span class="hint-label">臨床快篩：</span>
+        <button class="q-chip" data-q="高血壓">高血壓</button>
+        <button class="q-chip" data-q="糖尿病">糖尿病</button>
+        <button class="q-chip" data-q="失眠">失眠</button>
+        <button class="q-chip" data-q="冠心病">冠心病</button>
+        <button class="q-chip" data-q="胃痛">胃痛</button>
+        <button class="q-chip" data-q="咳嗽">咳嗽</button>
+        <button class="q-chip" data-q="哮喘">哮喘</button>
+        <button class="q-chip" data-q="腹瀉">腹瀉</button>
+        <button class="q-chip" data-q="蕁麻疹">蕁麻疹</button>
+        <button class="q-chip" data-q="痛經">痛經</button>
+        <button class="q-chip" data-q="頭痛">頭痛</button>
+        <button class="q-chip" data-q="眩暈">眩暈</button>
+        <button class="q-chip" data-q="黃耆">黃耆</button>
+        <button class="q-chip" data-q="丹參">丹參</button>
+        <button class="q-chip q-chip-warn" data-tab="scenarios">⚠ 禁忌反例</button>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="main-nav" aria-label="主要知識分類">
+      <button class="nav-tab active" data-tab="search">臨床速查</button>
+      <button class="nav-tab" data-tab="pairs">對藥 <span class="tab-cnt" id="cntPairs"></span></button>
+      <button class="nav-tab" data-tab="formulas">方劑成藥 <span class="tab-cnt" id="cntFormulas"></span></button>
+      <button class="nav-tab" data-tab="diseases">專病論治 <span class="tab-cnt" id="cntDiseases"></span></button>
+      <button class="nav-tab" data-tab="cases">臨床醫案 <span class="tab-cnt" id="cntCases"></span></button>
+      <button class="nav-tab" data-tab="herbs">單味藥物 <span class="tab-cnt" id="cntHerbs"></span></button>
+      <button class="nav-tab" data-tab="scenarios">辨證・情境</button>
+      <button class="nav-tab" data-tab="books">原書總論</button>
+      <button class="nav-tab" data-tab="audit">統計・待核</button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container" id="mainContent">
+    <!-- Loading State -->
+    <div id="loadingBanner" class="loading-banner">
+      <div class="spinner"></div>
+      <p>正在載入施今墨臨床知識庫（對藥、方劑、專病、醫案與跨書索引）……</p>
+    </div>
+
+    <!-- Active Filter Bar -->
+    <section id="filterBar" class="filter-bar hidden"></section>
+
+    <!-- Synonym Expansion Banner -->
+    <div id="synonymBanner" class="synonym-banner hidden"></div>
+
+    <!-- Results Summary -->
+    <div id="resultMeta" class="result-meta hidden"></div>
+
+    <!-- Dynamic View Container -->
+    <section id="viewRoot" class="view-root"></section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="行動版快速切換">
+    <button class="mnav-btn active" data-tab="search"><span>🔍</span><small>速查</small></button>
+    <button class="mnav-btn" data-tab="pairs"><span>🌿</span><small>對藥</small></button>
+    <button class="mnav-btn" data-tab="formulas"><span>📜</span><small>方劑</small></button>
+    <button class="mnav-btn" data-tab="diseases"><span>🩺</span><small>專病</small></button>
+    <button class="mnav-btn" data-tab="cases"><span>📋</span><small>醫案</small></button>
+    <button class="mnav-btn" data-tab="herbs"><span>⚗️</span><small>單藥</small></button>
+  </nav>
+
+  <!-- Detail Modal / Slide-over Sheet -->
+  <div id="detailOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <button id="btnDetailBack" class="modal-back hidden" title="返回上一項">← 返回</button>
+          <span id="detailKindBadge" class="kind-badge"></span>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnDetailCompare" class="btn-outline-sm hidden">⚖️ 加入比較</button>
+          <button id="btnDetailFav" class="btn-outline-sm">☆ 收藏</button>
+          <button id="btnDetailClose" class="modal-close" aria-label="關閉">✕</button>
+        </div>
+      </div>
+      <div id="detailBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Compare Modal -->
+  <div id="compareOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-wide">
+      <div class="modal-header">
+        <h2 class="modal-title-sm">⚖️ 相似治療方案比較（最多 4 項）</h2>
+        <div class="modal-header-actions">
+          <button id="btnCompareClear" class="btn-outline-sm">清空</button>
+          <button id="btnCompareClose" class="modal-close" aria-label="關閉">✕</button>
+        </div>
+      </div>
+      <div id="compareBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Favorites / History Drawer -->
+  <div id="drawerOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-narrow">
+      <div class="modal-header">
+        <h2 id="drawerTitle" class="modal-title-sm">收藏與紀錄</h2>
+        <button id="btnDrawerClose" class="modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div id="drawerBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <p>
+      <strong>施今墨臨床經驗互動知識庫</strong>｜資料來源：《中醫臨床家施今墨》、《施今墨臨床經驗集》、《施今墨對藥（第二版）》共 1,245 頁
+    </p>
+    <p class="footer-note">
+      本系統嚴格區分「原著原意」、「AI 整理彙整」、「外部補充（衛福部／原書基準方參考）」與「待核對」標示；臨床處方仍須由執業中醫師四診合參辨證論治。
+    </p>
+  </footer>
+
+  <!-- Offline embedded data placeholder (populated by build script for offline single-file mode) -->
+  <!-- __INLINE_DATA_PLACEHOLDER__ -->
+  <script src="./app.js"></script>
+</body>
+</html>
